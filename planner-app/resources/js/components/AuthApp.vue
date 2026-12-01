@@ -1,0 +1,61 @@
+<script setup>
+import { computed, onMounted, ref } from 'vue';
+
+const mode = ref('login');
+const loading = ref(false);
+const error = ref('');
+const user = ref(null);
+const tasks = ref([]);
+const events = ref([]);
+const planPreview = ref(null);
+const form = ref({ name: '', email: '', password: '', password_confirmation: '' });
+const taskForm = ref({ title: '', deadline: '', priority: 'medium' });
+const eventForm = ref({ title: '', starts_at: '', ends_at: '', is_busy: true });
+const subtaskForm = ref({ task_id: '', title: '', expected_minutes: 60, sequence: 1 });
+const isRegister = computed(() => mode.value === 'register');
+const token = () => localStorage.getItem('planner_token');
+const times = ['09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00'];
+const days = ['Pirmd. 7', 'Otrd. 8', 'Trešd. 9', 'Ceturtd. 10', 'Piektd. 11', 'Sestd. 12', 'Svētd. 13'];
+const demoEvents = [
+    { title: 'Konsultācija', kind: 'event', day: 1, row: 4, span: 1, time: '11:00–12:00' },
+    { title: 'Lekcija', kind: 'event', day: 2, row: 2, span: 2, time: '10:00–11:30' },
+    { title: 'Satura struktūra', kind: 'block', day: 2, row: 6, span: 2, time: '13:00–14:30' },
+    { title: 'Slaidu izveide', kind: 'block', day: 3, row: 2, span: 1, time: '10:00–11:00' },
+    { title: 'Grupas sapulce', kind: 'event', day: 3, row: 8, span: 1, time: '15:00–16:00' },
+    { title: 'Slaidu izvēle', kind: 'block', day: 4, row: 7, span: 1, time: '14:00–15:00' },
+    { title: 'Seminārs', kind: 'event', day: 5, row: 3, span: 1, time: '11:00–12:00' },
+];
+const calendarItems = computed(() => events.value.length ? events.value.map((event, index) => ({ title: event.title, kind: event.is_busy ? 'event' : 'block', day: (index % 5) + 1, row: (index % 6) + 2, span: 1, time: new Date(event.starts_at).toLocaleTimeString('lv-LV', { hour: '2-digit', minute: '2-digit' }) })) : demoEvents);
+
+async function request(url, options = {}) {
+    const response = await fetch(url, { ...options, headers: { Accept: 'application/json', 'Content-Type': 'application/json', Authorization: `Bearer ${token()}`, ...(options.headers ?? {}) } });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.message ?? Object.values(data.errors ?? {}).flat()[0] ?? 'Darbību neizdevās izpildīt.');
+    return data;
+}
+async function loadPlanner() { const data = await request('/api/planner'); tasks.value = data.tasks; events.value = data.events; }
+async function submit() { loading.value = true; error.value = ''; try { const data = await request(`/api/${isRegister.value ? 'register' : 'login'}`, { method: 'POST', body: JSON.stringify(form.value), headers: { Authorization: '' } }); localStorage.setItem('planner_token', data.token); user.value = data.user; await loadPlanner(); } catch (e) { error.value = e.message; } finally { loading.value = false; } }
+async function createTask() { try { await request('/api/tasks', { method: 'POST', body: JSON.stringify(taskForm.value) }); taskForm.value = { title: '', deadline: '', priority: 'medium' }; await loadPlanner(); } catch (e) { error.value = e.message; } }
+async function createEvent() { try { await request('/api/events', { method: 'POST', body: JSON.stringify(eventForm.value) }); eventForm.value = { title: '', starts_at: '', ends_at: '', is_busy: true }; await loadPlanner(); } catch (e) { error.value = e.message; } }
+async function createSubtask() { try { await request(`/api/tasks/${subtaskForm.value.task_id}/subtasks`, { method: 'POST', body: JSON.stringify(subtaskForm.value) }); subtaskForm.value = { task_id: '', title: '', expected_minutes: 60, sequence: 1 }; await loadPlanner(); } catch (e) { error.value = e.message; } }
+async function updateTaskStatus(task, status) { try { await request(`/api/tasks/${task.id}/status`, { method: 'PATCH', body: JSON.stringify({ status }) }); await loadPlanner(); } catch (e) { error.value = e.message; } }
+async function createPlan() { try { planPreview.value = await request('/api/planner/preview', { method: 'POST', body: JSON.stringify({ planning_start: new Date().toISOString().slice(0, 10) }) }); } catch (e) { error.value = e.message; } }
+function logout() { localStorage.removeItem('planner_token'); user.value = null; tasks.value = []; events.value = []; }
+onMounted(async () => { if (token()) { try { user.value = await request('/api/user'); await loadPlanner(); } catch { logout(); } } });
+</script>
+
+<template>
+    <main class="app-shell">
+        <section v-if="!user" class="auth-card"><p class="eyebrow">Laika plānošana</p><h1>{{ isRegister ? 'Izveido savu kontu' : 'Laipni lūgta atpakaļ' }}</h1><p class="muted">Pārvaldi uzdevumus un ieplāno tiem izpildes laiku vienuviet.</p><form @submit.prevent="submit"><label v-if="isRegister">Vārds<input v-model="form.name" required maxlength="100" /></label><label>E-pasts<input v-model="form.email" type="email" required maxlength="254" /></label><label>Parole<input v-model="form.password" type="password" required minlength="12" /></label><label v-if="isRegister">Paroles atkārtojums<input v-model="form.password_confirmation" type="password" required minlength="12" /></label><p v-if="error" class="error">{{ error }}</p><button :disabled="loading">{{ loading ? 'Lūdzu, uzgaidi...' : (isRegister ? 'Reģistrēties' : 'Pieslēgties') }}</button></form><button class="link-button" @click="mode = isRegister ? 'login' : 'register'; error = ''">{{ isRegister ? 'Jau ir konts? Pieslēgties' : 'Vēl nav konta? Reģistrēties' }}</button></section>
+        <section v-else class="workspace">
+            <aside class="sidebar"><div class="brand"><span class="brand-mark">◒</span><span>Laika<br><strong>plānošana</strong></span></div><div class="side-group"><span class="side-label">DARBA VIETA</span><button class="side-link active">▦ <span>Kalendārs</span></button><button class="side-link">□ <span>Uzdevumi</span></button><button class="side-link">♧ <span>Grupas</span></button></div><div class="side-group"><span class="side-label">MANAS GRUPAS</span><button class="side-link">Kursa projekts</button><button class="side-link">Mācību grupa</button></div><div class="side-spacer"></div><div class="availability"><strong>Tavs darba laiks</strong><span>P.–Pk. 09:00–17:00</span></div><button class="side-link settings">⚙ <span>Iestatījumi</span></button></aside>
+            <div class="main-content"><header class="topbar"><div><span class="section-kicker">MANS KALENDĀRS</span><h1>Mana nedēļa</h1><p>7.–13. decembris, 2026</p></div><div class="top-actions"><button class="ghost">Šodien</button><button class="icon-button">‹</button><button class="icon-button">›</button><button class="primary" @click="document.querySelector('.editor-grid')?.scrollIntoView({ behavior: 'smooth' })">＋ Jauns uzdevums</button></div></header>
+                <p v-if="error" class="error">{{ error }}</p><section class="stats"><div><strong>3,5 h</strong><span>Ieplānots darbam</span></div><div><strong>{{ events.length || 4 }}</strong><span>Kalendāra notikumi</span></div><div><strong>{{ tasks.length || 1 }}</strong><span>Tuvākais termiņš</span></div></section>
+                <div class="filters"><button class="filter active">Visi kalendāri</button><button class="filter">Nedēļa</button><span class="legend"><i class="dot event-dot"></i> Notikums <i class="dot block-dot"></i> Darba bloks</span></div>
+                <section class="calendar"><div class="calendar-grid"><div class="calendar-corner"></div><div v-for="day in days" :key="day" class="day-head">{{ day }}</div><template v-for="(time, index) in times" :key="time"><div class="time-label">{{ time }}</div><div v-for="day in 7" :key="`${time}-${day}`" class="calendar-cell" :style="{ gridColumn: day + 1, gridRow: index + 2 }"></div></template><div v-for="item in calendarItems" :key="`${item.title}-${item.day}-${item.row}`" class="calendar-event" :class="item.kind" :style="{ gridColumn: item.day + 1, gridRow: `${item.row + 1} / span ${item.span}` }"><small>{{ item.kind === 'block' ? 'DARBA BLOKS' : 'NOTIKUMS' }} · {{ item.time }}</small><strong>{{ item.title }}</strong></div></div></section>
+                <div class="next-deadline"><span><small>NĀKAMAIS TERMIŅŠ</small><strong>Sagatavot prezentāciju</strong></span><span>Piektdien, 11. decembrī · 17:00</span><button class="next-link">Atvērt uzdevumu →</button></div>
+                <section class="editor-grid"><div class="panel"><h2>Jauns uzdevums</h2><form @submit.prevent="createTask"><label>Nosaukums<input v-model="taskForm.title" required maxlength="100" /></label><label>Termiņš<input v-model="taskForm.deadline" type="datetime-local" required /></label><label>Prioritāte<select v-model="taskForm.priority"><option value="low">Zema</option><option value="medium">Vidēja</option><option value="high">Augsta</option></select></label><button class="primary">Pievienot uzdevumu</button></form></div><div class="panel"><h2>Jauns kalendāra notikums</h2><form @submit.prevent="createEvent"><label>Nosaukums<input v-model="eventForm.title" required maxlength="100" /></label><label>Sākums<input v-model="eventForm.starts_at" type="datetime-local" required /></label><label>Beigas<input v-model="eventForm.ends_at" type="datetime-local" required /></label><button class="primary">Pievienot notikumu</button></form></div><div class="panel"><h2>Izpildes plāns</h2><p class="muted">Automātiski sadala apakšuzdevumus brīvajā laikā.</p><button class="primary" @click="createPlan">Izveidot priekšskatījumu</button><p v-if="planPreview" class="plan-warning">Neieplānotais laiks: {{ planPreview.unplanned_minutes }} min.</p></div></section>
+            </div>
+        </section>
+    </main>
+</template>
