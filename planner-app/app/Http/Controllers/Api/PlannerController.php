@@ -65,6 +65,17 @@ class PlannerController extends Controller
         return response()->json($task->fresh('subtasks'));
     }
 
+    public function updateSubtaskStatus(Request $request, int $subtaskId): JsonResponse
+    {
+        $subtask = $request->user()->tasks()->whereHas('subtasks', fn ($query) => $query->whereKey($subtaskId))->firstOrFail()->subtasks()->findOrFail($subtaskId);
+        $data = $request->validate(['status' => ['required', 'in:not_started,in_progress,completed']]);
+        $subtask->update([
+            'status' => $data['status'],
+            'remaining_minutes' => $data['status'] === 'completed' ? 0 : max($subtask->remaining_minutes, 1),
+        ]);
+        return response()->json($subtask->fresh());
+    }
+
     public function previewPlan(Request $request): JsonResponse
     {
         $startDate = Carbon::parse($request->input('planning_start', now()->toDateString()), 'Europe/Riga')->startOfDay();
