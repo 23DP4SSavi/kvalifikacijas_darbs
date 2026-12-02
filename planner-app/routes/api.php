@@ -4,6 +4,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\PlannerController;
+use App\Http\Controllers\Api\GroupController;
 
 /*
 |--------------------------------------------------------------------------
@@ -30,4 +31,6 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::patch('/tasks/{taskId}/status', [PlannerController::class, 'updateTaskStatus']);
     Route::post('/planner/preview', [PlannerController::class, 'previewPlan']);
     Route::post('/planner/save', [PlannerController::class, 'savePlan']);
+    Route::get('/groups', [GroupController::class, 'index']);
+    Route::post('/groups', [GroupController::class, 'store']);
 });

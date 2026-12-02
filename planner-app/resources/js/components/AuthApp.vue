@@ -10,11 +10,13 @@ const selectedTask = ref(null);
 const tasks = ref([]);
 const events = ref([]);
 const workBlocks = ref([]);
+const groups = ref([]);
 const planPreview = ref(null);
 const form = ref({ name: '', email: '', password: '', password_confirmation: '' });
 const taskForm = ref({ title: '', deadline: '', priority: 'medium' });
 const eventForm = ref({ title: '', starts_at: '', ends_at: '', is_busy: true });
 const subtaskForm = ref({ title: '', expected_minutes: 60 });
+const groupForm = ref({ name: '', description: '' });
 const isRegister = computed(() => mode.value === 'register');
 const token = () => localStorage.getItem('planner_token');
 const times = ['09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00'];
@@ -41,7 +43,8 @@ async function request(url, options = {}) {
     return data;
 }
 async function loadPlanner() { const data = await request('/api/planner'); tasks.value = data.tasks; events.value = data.events; workBlocks.value = data.work_blocks ?? []; }
-async function submit() { loading.value = true; error.value = ''; try { const data = await request(`/api/${isRegister.value ? 'register' : 'login'}`, { method: 'POST', body: JSON.stringify(form.value), headers: { Authorization: '' } }); localStorage.setItem('planner_token', data.token); user.value = data.user; await loadPlanner(); } catch (e) { error.value = e.message; } finally { loading.value = false; } }
+async function loadGroups() { const data = await request('/api/groups'); groups.value = data.groups; }
+async function submit() { loading.value = true; error.value = ''; try { const data = await request(`/api/${isRegister.value ? 'register' : 'login'}`, { method: 'POST', body: JSON.stringify(form.value), headers: { Authorization: '' } }); localStorage.setItem('planner_token', data.token); user.value = data.user; await loadPlanner(); await loadGroups(); } catch (e) { error.value = e.message; } finally { loading.value = false; } }
 async function createTask() { try { await request('/api/tasks', { method: 'POST', body: JSON.stringify(taskForm.value) }); taskForm.value = { title: '', deadline: '', priority: 'medium' }; await loadPlanner(); } catch (e) { error.value = e.message; } }
 async function createEvent() { try { await request('/api/events', { method: 'POST', body: JSON.stringify(eventForm.value) }); eventForm.value = { title: '', starts_at: '', ends_at: '', is_busy: true }; await loadPlanner(); } catch (e) { error.value = e.message; } }
 async function createSubtask(task) { try { await request(`/api/tasks/${task.id}/subtasks`, { method: 'POST', body: JSON.stringify({ ...subtaskForm.value, sequence: (task.subtasks?.length ?? 0) + 1 }) }); subtaskForm.value = { title: '', expected_minutes: 60 }; await loadPlanner(); selectedTask.value = tasks.value.find((item) => item.id === task.id); } catch (e) { error.value = e.message; } }
@@ -49,8 +52,9 @@ async function updateTaskStatus(task, status) { try { await request(`/api/tasks/
 async function updateSubtaskStatus(subtask) { try { await request(`/api/subtasks/${subtask.id}/status`, { method: 'PATCH', body: JSON.stringify({ status: subtask.status === 'completed' ? 'in_progress' : 'completed' }) }); await loadPlanner(); selectedTask.value = tasks.value.find((task) => task.id === selectedTask.value?.id); } catch (e) { error.value = e.message; } }
 async function createPlan() { try { planPreview.value = await request('/api/planner/preview', { method: 'POST', body: JSON.stringify({ planning_start: new Date().toISOString().slice(0, 10) }) }); } catch (e) { error.value = e.message; } }
 async function savePlan() { try { await request('/api/planner/save', { method: 'POST', body: JSON.stringify({ preview: planPreview.value.preview }) }); await loadPlanner(); planPreview.value = { ...planPreview.value, saved: true }; } catch (e) { error.value = e.message; } }
+async function createGroup() { try { await request('/api/groups', { method: 'POST', body: JSON.stringify(groupForm.value) }); groupForm.value = { name: '', description: '' }; await loadGroups(); } catch (e) { error.value = e.message; } }
 function logout() { localStorage.removeItem('planner_token'); user.value = null; tasks.value = []; events.value = []; }
-onMounted(async () => { if (token()) { try { user.value = await request('/api/user'); await loadPlanner(); } catch { logout(); } } });
+onMounted(async () => { if (token()) { try { user.value = await request('/api/user'); await loadPlanner(); await loadGroups(); } catch { logout(); } } });
 </script>
 
 <template>
@@ -71,4 +75,5 @@ onMounted(async () => { if (token()) { try { user.value = await request('/api/us
             </div>
         </section>
     </main>
+                <section class="groups-panel"><div class="panel"><h2>Manas grupas</h2><p class="muted">Izveido kursa projektu vai mācību grupu kopīgam darbam.</p><form class="group-form" @submit.prevent="createGroup"><input v-model="groupForm.name" placeholder="Grupas nosaukums" required maxlength="100" /><textarea v-model="groupForm.description" placeholder="Īss apraksts" maxlength="2000"></textarea><button class="primary">Izveidot grupu</button></form></div><div class="group-list"><div v-if="!groups.length" class="empty-state">Grupu vēl nav.</div><article v-for="group in groups" :key="group.id" class="group-card"><div><span class="section-kicker">KURSA PROJEKTS</span><h3>{{ group.name }}</h3><p class="muted">{{ group.description || 'Apraksts nav pievienots.' }}</p></div><strong>0 dalībnieki</strong></article></div></section>
 </template>

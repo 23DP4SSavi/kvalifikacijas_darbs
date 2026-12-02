@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use App\Models\Event;
 use App\Models\Task;
 use App\Models\WorkBlock;
+use App\Models\Group;
 
 class User extends Authenticatable
 {
@@ -63,5 +64,10 @@ class User extends Authenticatable
     public function workBlocks(): HasMany
     {
         return $this->hasMany(WorkBlock::class);
+    }
+
+    public function groups(): HasMany
+    {
+        return $this->hasMany(Group::class);
     }
 }
