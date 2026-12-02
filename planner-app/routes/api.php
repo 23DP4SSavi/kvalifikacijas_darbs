@@ -28,4 +28,5 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/tasks/{taskId}/subtasks', [PlannerController::class, 'storeSubtask']);
     Route::patch('/tasks/{taskId}/status', [PlannerController::class, 'updateTaskStatus']);
     Route::post('/planner/preview', [PlannerController::class, 'previewPlan']);
+    Route::post('/planner/save', [PlannerController::class, 'savePlan']);
 });
