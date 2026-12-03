@@ -13,6 +13,7 @@ use App\Models\Event;
 use App\Models\Task;
 use App\Models\WorkBlock;
 use App\Models\Group;
+use App\Models\Board;
 
 class User extends Authenticatable
 {
@@ -84,5 +85,10 @@ class User extends Authenticatable
     public function ownedGroups(): HasMany
     {
         return $this->hasMany(Group::class);
+    }
+
+    public function boards(): HasMany
+    {
+        return $this->hasMany(Board::class);
     }
 }

@@ -5,6 +5,7 @@ import AppSidebar from './AppSidebar.vue';
 import WorkspacePlaceholder from './WorkspacePlaceholder.vue';
 import CalendarToolbar from './CalendarToolbar.vue';
 import CalendarGrid from './CalendarGrid.vue';
+import KanbanBoard from './KanbanBoard.vue';
 
 const mode = ref('login');
 const loading = ref(false);
@@ -120,7 +121,8 @@ onMounted(async () => { applyPreferences(); if (token()) { try { user.value = aw
                 <header class="topbar"><div><span class="section-kicker">{{ currentView === 'calendar' ? 'MANS KALENDĀRS' : 'DARBA VIETA' }}</span><h1>{{ currentView === 'tasks' ? 'Mani uzdevumi' : currentView === 'groups' ? 'Manas grupas' : 'Mana nedēļa' }}</h1><p>{{ currentView === 'tasks' ? 'Sakārto savus darbus un termiņus.' : currentView === 'groups' ? 'Kursa projekti un mācību grupas.' : '7.–13. decembris, 2026' }}</p></div><div class="top-actions"><button class="ghost" @click="currentView = 'calendar'">Šodien</button><button v-if="currentView !== 'groups'" class="primary" @click="document.querySelector('.editor-grid')?.scrollIntoView({ behavior: 'smooth' })">＋ Jauns uzdevums</button></div></header>
                 <p v-if="error" class="error" role="alert">{{ error }}</p>
                 <ProfilePanel v-if="currentView === 'profile'" :request="request" :user="user" />
-                <WorkspacePlaceholder v-if="['overview', 'boards', 'messages'].includes(currentView)" :view="currentView" />
+                <WorkspacePlaceholder v-if="['overview', 'messages'].includes(currentView)" :view="currentView" />
+                <KanbanBoard v-if="currentView === 'boards'" :request="request" />
                 <CalendarToolbar v-if="currentView === 'calendar'" :label="calendarLabel" :view="calendarView" @today="setCalendarToday" @previous="moveCalendar(-1)" @next="moveCalendar(1)" @change-view="calendarView = $event" />
                 <CalendarGrid v-if="currentView === 'calendar'" :view="calendarView" :date="calendarDate" :days="days" :times="times" :items="calendarItems" />
                 <section v-if="settingsOpen" class="settings-panel" aria-label="Lietotnes iestatījumi">

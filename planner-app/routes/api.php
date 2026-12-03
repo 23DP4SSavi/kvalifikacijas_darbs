@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\PlannerController;
 use App\Http\Controllers\Api\GroupController;
+use App\Http\Controllers\Api\BoardController;
 
 /*
 |--------------------------------------------------------------------------
@@ -36,4 +37,9 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/groups', [GroupController::class, 'index']);
     Route::post('/groups', [GroupController::class, 'store']);
     Route::post('/groups/{groupId}/members', [GroupController::class, 'addMember']);
+    Route::get('/boards', [BoardController::class, 'index']);
+    Route::post('/boards', [BoardController::class, 'store']);
+    Route::post('/boards/{boardId}/tasks/{taskId}', [BoardController::class, 'attachTask']);
+    Route::patch('/boards/{boardId}/tasks/{taskId}', [BoardController::class, 'moveTask']);
+    Route::delete('/boards/{boardId}', [BoardController::class, 'destroy']);
 });
