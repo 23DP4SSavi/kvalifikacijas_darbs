@@ -326,7 +326,7 @@ textarea:focus-visible {
 .floating-settings {
     position: fixed;
     z-index: 21;
-    top: 24px;
+    top: 45px;
     right: 220px;
     min-height: 0;
     padding: 10px 13px;
@@ -338,6 +338,11 @@ textarea:focus-visible {
     font-size: 11px;
     font-weight: 700;
     cursor: pointer;
+}
+
+/* galvenes darbības paliek vienā rindā; kalendāru var atvērt sānu izvēlnē */
+.top-actions .ghost {
+    display: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -436,7 +441,7 @@ textarea:focus-visible {
 }
 
 .floating-settings {
-    top: 24px;
+    top: 45px;
     right: 220px;
     bottom: auto;
 }
@@ -450,7 +455,7 @@ textarea:focus-visible {
 
 .floating-profile {
     position: absolute;
-    top: 24px;
+    top: 45px;
     right: 24px;
     z-index: 4;
     width: 40px;
