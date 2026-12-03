@@ -13,6 +13,11 @@
     --border: #687665;
     --text: #f2f5eb;
     --text-muted: #b7c0b0;
+    color-scheme: dark;
+}
+
+:root[data-theme='light'] {
+    color-scheme: light;
 }
 
 :root[data-theme-name='forest'] { --accent: #2f5d3a; --accent-foreground: #ffffff; --surface-active: #e5efe4; --event-bg: #e1eddf; --event-soft: #f0f5ee; }
@@ -139,6 +144,7 @@ strong,
 
 .panel input,
 .panel select,
+.panel textarea,
 .group-form input,
 .group-form textarea,
 .auth-card input,
@@ -146,6 +152,30 @@ strong,
 .member-form input {
     color: var(--text);
     background: var(--surface);
+    border-color: var(--border);
+}
+
+.panel input::placeholder,
+.panel textarea::placeholder,
+.group-form input::placeholder,
+.group-form textarea::placeholder {
+    color: var(--text-muted);
+}
+
+.panel textarea,
+.group-form textarea {
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    font: inherit;
+    font-size: 12px;
+}
+
+input[type='time'],
+input[type='number'],
+select,
+textarea {
+    color: var(--text);
+    background-color: var(--surface);
 }
 
 .calendar-cell {
@@ -405,14 +435,14 @@ textarea:focus-visible {
 
 .floating-settings {
     top: 24px;
-    right: 180px;
+    right: 300px;
     bottom: auto;
 }
 
 @media (max-width: 640px) {
     .floating-settings {
         top: 16px;
-        right: 16px;
+        right: 72px;
     }
 }
 
@@ -426,7 +456,7 @@ textarea:focus-visible {
     border: 2px solid var(--border);
     border-radius: 50%;
     background: var(--accent);
-    color: var(--accent-contrast);
+    color: var(--accent-foreground);
     font-weight: 800;
     cursor: pointer;
 }

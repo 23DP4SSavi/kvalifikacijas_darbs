@@ -96,7 +96,7 @@ onMounted(loadProfile);
 .profile-view { display: grid; gap: 24px; }
 .profile-grid { display: grid; grid-template-columns: minmax(220px, .7fr) minmax(300px, 1.3fr); gap: 24px; }
 .profile-intro { text-align: center; }
-.profile-avatar { display: grid; place-items: center; width: 72px; height: 72px; margin: 0 auto 16px; border-radius: 50%; background: var(--accent); color: var(--accent-contrast); font-size: 30px; font-weight: 800; }
+.profile-avatar { display: grid; place-items: center; width: 72px; height: 72px; margin: 0 auto 16px; border-radius: 50%; background: var(--accent); color: var(--accent-foreground); font-size: 30px; font-weight: 800; }
 .profile-quote { margin: 24px 0 0; padding: 16px; border-left: 3px solid var(--accent); color: var(--text); font-style: italic; text-align: left; }
 .profile-stat-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 24px; }
 .profile-stat-list div { display: grid; gap: 6px; padding: 16px; border: 1px solid var(--border); border-radius: 12px; }
