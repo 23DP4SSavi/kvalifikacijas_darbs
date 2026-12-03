@@ -21,7 +21,14 @@ const groupForm = ref({ name: '', description: '' });
 const groupMemberEmail = ref({});
 const settingsOpen = ref(false);
 const themeMode = ref(localStorage.getItem('planner_theme') ?? 'system');
-const accentColor = ref(localStorage.getItem('planner_accent') ?? '#53663a');
+const themeName = ref(localStorage.getItem('planner_theme_name') ?? 'forest');
+const themeOptions = [
+    { id: 'forest', name: 'Mežs', description: 'mierīga zaļā palete' },
+    { id: 'ocean', name: 'Okeāns', description: 'vēsa zilā palete' },
+    { id: 'plum', name: 'Plūme', description: 'izteiksmīga violetā palete' },
+    { id: 'terracotta', name: 'Terakota', description: 'silta oranžā palete' },
+    { id: 'graphite', name: 'Grafīts', description: 'neitrāla pelēkā palete' },
+];
 const isRegister = computed(() => mode.value === 'register');
 const token = () => localStorage.getItem('planner_token');
 const times = ['09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00'];
@@ -45,19 +52,9 @@ function applyPreferences() {
         ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
         : themeMode.value;
     document.documentElement.dataset.theme = resolvedTheme;
-    document.documentElement.style.setProperty('--accent', accentColor.value);
-    document.documentElement.style.setProperty('--accent-foreground', contrastForeground(accentColor.value));
+    document.documentElement.dataset.themeName = themeName.value;
     localStorage.setItem('planner_theme', themeMode.value);
-    localStorage.setItem('planner_accent', accentColor.value);
-}
-function contrastForeground(hex) {
-    const value = hex.replace('#', '');
-    const channels = [0, 2, 4].map((index) => Number.parseInt(value.slice(index, index + 2), 16) / 255);
-    const luminance = channels.map((channel) => channel <= 0.03928 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4);
-    const relative = 0.2126 * luminance[0] + 0.7152 * luminance[1] + 0.0722 * luminance[2];
-    const whiteContrast = 1.05 / (relative + 0.05);
-    const blackContrast = (relative + 0.05) / 0.05;
-    return whiteContrast >= blackContrast ? '#ffffff' : '#111711';
+    localStorage.setItem('planner_theme_name', themeName.value);
 }
 function updatePreferences() { applyPreferences(); }
 
@@ -100,7 +97,7 @@ onMounted(async () => { applyPreferences(); if (token()) { try { user.value = aw
                 <section v-if="settingsOpen" class="settings-panel" aria-label="Lietotnes iestatījumi">
                     <div class="settings-heading"><h2>Iestatījumi</h2><button class="icon-button" aria-label="Aizvērt iestatījumus" @click="settingsOpen = false">×</button></div>
                     <label>Tēma<select v-model="themeMode" @change="updatePreferences"><option value="system">Sistēmas iestatījumi</option><option value="light">Gaišā</option><option value="dark">Tumšā</option></select></label>
-                    <label>Akcenta krāsa<input v-model="accentColor" type="color" aria-label="Izvēlies akcenta krāsu" @input="updatePreferences" /></label>
+                    <fieldset class="theme-picker"><legend>Krāsu tēma</legend><div class="theme-options"><label v-for="theme in themeOptions" :key="theme.id" class="theme-option" :class="{ selected: themeName === theme.id }"><input v-model="themeName" type="radio" name="theme-name" :value="theme.id" @change="updatePreferences" /><span class="theme-swatch" :class="'theme-' + theme.id" aria-hidden="true"></span><span><strong>{{ theme.name }}</strong><small>{{ theme.description }}</small></span></label></div></fieldset>
                     <p class="muted">Iestatījumi tiek saglabāti šajā ierīcē.</p>
                 </section>
                 <section v-if="currentView === 'tasks'" class="tasks-view"><div v-if="!tasks.length" class="empty-state">Te vēl nav neviena uzdevuma.</div><div v-for="task in tasks" :key="task.id" class="task-card" :class="{ completed: task.status === 'completed' }"><div class="task-card-main"><button class="check-button" @click="updateTaskStatus(task, task.status === 'completed' ? 'in_progress' : 'completed')">{{ task.status === 'completed' ? '✓' : '○' }}</button><div><h3>{{ task.title }}</h3><p class="muted">Termiņš: {{ new Date(task.deadline).toLocaleString('lv-LV') }}</p><span class="priority" :class="task.priority">{{ task.priority === 'high' ? 'Augsta prioritāte' : task.priority === 'low' ? 'Zema prioritāte' : 'Vidēja prioritāte' }}</span></div></div><button class="ghost" @click="selectedTask = selectedTask?.id === task.id ? null : task">{{ selectedTask?.id === task.id ? 'Aizvērt' : 'Atvērt' }}</button><div v-if="selectedTask?.id === task.id" class="subtasks"><strong>Apakšuzdevumi</strong><p v-if="!task.subtasks?.length" class="muted">Apakšuzdevumu vēl nav.</p><label v-for="subtask in task.subtasks" :key="subtask.id" class="subtask-row"><input type="checkbox" :checked="subtask.status === 'completed'" @change="updateSubtaskStatus(subtask)" /> <span>{{ subtask.title }} ({{ subtask.expected_minutes }} min.)</span></label><form class="subtask-form" @submit.prevent="createSubtask(task)"><input v-model="subtaskForm.title" placeholder="Jauns apakšuzdevums" required /><input v-model.number="subtaskForm.expected_minutes" type="number" min="15" step="15" required /><button class="primary">Pievienot</button></form></div></div></section>
