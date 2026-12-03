@@ -1,0 +1,135 @@
+:root {
+    --accent: #53663a;
+    --surface: #ffffff;
+    --surface-muted: #f8f8f2;
+    --border: #e1e4dc;
+    --text: #292d23;
+    --text-muted: #747c6d;
+}
+
+:root[data-theme='dark'] {
+    --surface: #1d241d;
+    --surface-muted: #111711;
+    --border: #3a4639;
+    --text: #f2f5eb;
+    --text-muted: #b7c0b0;
+}
+
+body,
+.app-shell {
+    background: var(--surface-muted);
+    color: var(--text);
+}
+
+.panel,
+.task-card,
+.group-card,
+.calendar,
+.auth-card,
+.stats,
+.sidebar,
+.settings-panel {
+    background: var(--surface);
+    border-color: var(--border);
+}
+
+.primary,
+.auth-card button:not(.link-button) {
+    background: var(--accent);
+}
+
+button,
+input,
+select,
+textarea {
+    min-height: 40px;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+    outline: 3px solid color-mix(in srgb, var(--accent) 45%, #ffffff);
+    outline-offset: 2px;
+}
+
+.settings-panel {
+    position: fixed;
+    z-index: 20;
+    top: 24px;
+    right: 24px;
+    display: grid;
+    gap: 16px;
+    width: min(320px, calc(100vw - 32px));
+    padding: 20px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: 0 16px 40px #17201426;
+}
+
+.settings-panel label {
+    display: grid;
+    gap: 8px;
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.settings-panel select,
+.settings-panel input {
+    width: 100%;
+    padding: 8px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text);
+    background: var(--surface);
+}
+
+.settings-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.settings-heading h2 {
+    margin: 0;
+    color: var(--text);
+    font-size: 17px;
+}
+
+.floating-settings {
+    position: fixed;
+    z-index: 21;
+    right: 24px;
+    bottom: 24px;
+    min-height: 44px;
+    padding: 10px 14px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    color: var(--text);
+    background: var(--surface);
+    box-shadow: 0 8px 20px #17201426;
+    cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+    }
+}
+
+@media (max-width: 640px) {
+    .floating-settings {
+        right: 16px;
+        bottom: 16px;
+    }
+
+    .settings-panel {
+        top: 16px;
+        right: 16px;
+    }
+}
