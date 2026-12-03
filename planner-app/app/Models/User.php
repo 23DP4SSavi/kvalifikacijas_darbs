@@ -8,6 +8,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use App\Models\Event;
 use App\Models\Task;
 use App\Models\WorkBlock;
@@ -66,7 +67,12 @@ class User extends Authenticatable
         return $this->hasMany(WorkBlock::class);
     }
 
-    public function groups(): HasMany
+    public function groups(): BelongsToMany
+    {
+        return $this->belongsToMany(Group::class)->withPivot('role')->withTimestamps();
+    }
+
+    public function ownedGroups(): HasMany
     {
         return $this->hasMany(Group::class);
     }

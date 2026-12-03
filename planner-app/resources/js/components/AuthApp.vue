@@ -17,6 +17,7 @@ const taskForm = ref({ title: '', deadline: '', priority: 'medium' });
 const eventForm = ref({ title: '', starts_at: '', ends_at: '', is_busy: true });
 const subtaskForm = ref({ title: '', expected_minutes: 60 });
 const groupForm = ref({ name: '', description: '' });
+const groupMemberEmail = ref({});
 const isRegister = computed(() => mode.value === 'register');
 const token = () => localStorage.getItem('planner_token');
 const times = ['09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00'];
@@ -53,6 +54,7 @@ async function updateSubtaskStatus(subtask) { try { await request(`/api/subtasks
 async function createPlan() { try { planPreview.value = await request('/api/planner/preview', { method: 'POST', body: JSON.stringify({ planning_start: new Date().toISOString().slice(0, 10) }) }); } catch (e) { error.value = e.message; } }
 async function savePlan() { try { await request('/api/planner/save', { method: 'POST', body: JSON.stringify({ preview: planPreview.value.preview }) }); await loadPlanner(); planPreview.value = { ...planPreview.value, saved: true }; } catch (e) { error.value = e.message; } }
 async function createGroup() { try { await request('/api/groups', { method: 'POST', body: JSON.stringify(groupForm.value) }); groupForm.value = { name: '', description: '' }; await loadGroups(); } catch (e) { error.value = e.message; } }
+async function addGroupMember(group) { try { await request(`/api/groups/${group.id}/members`, { method: 'POST', body: JSON.stringify({ email: groupMemberEmail.value[group.id] }) }); groupMemberEmail.value[group.id] = ''; await loadGroups(); } catch (e) { error.value = e.message; } }
 function logout() { localStorage.removeItem('planner_token'); user.value = null; tasks.value = []; events.value = []; }
 onMounted(async () => { if (token()) { try { user.value = await request('/api/user'); await loadPlanner(); await loadGroups(); } catch { logout(); } } });
 </script>
@@ -75,5 +77,5 @@ onMounted(async () => { if (token()) { try { user.value = await request('/api/us
             </div>
         </section>
     </main>
-                <section v-if="currentView === 'groups'" class="groups-panel"><div class="panel"><h2>Manas grupas</h2><p class="muted">Izveido kursa projektu vai mācību grupu kopīgam darbam.</p><form class="group-form" @submit.prevent="createGroup"><input v-model="groupForm.name" placeholder="Grupas nosaukums" required maxlength="100" /><textarea v-model="groupForm.description" placeholder="Īss apraksts" maxlength="2000"></textarea><button class="primary">Izveidot grupu</button></form></div><div class="group-list"><div v-if="!groups.length" class="empty-state">Grupu vēl nav.</div><article v-for="group in groups" :key="group.id" class="group-card"><div><span class="section-kicker">KURSA PROJEKTS</span><h3>{{ group.name }}</h3><p class="muted">{{ group.description || 'Apraksts nav pievienots.' }}</p></div><strong>0 dalībnieki</strong></article></div></section>
+                <section v-if="currentView === 'groups'" class="groups-panel"><div class="panel"><h2>Manas grupas</h2><p class="muted">Izveido kursa projektu vai mācību grupu kopīgam darbam.</p><form class="group-form" @submit.prevent="createGroup"><input v-model="groupForm.name" placeholder="Grupas nosaukums" required maxlength="100" /><textarea v-model="groupForm.description" placeholder="Īss apraksts" maxlength="2000"></textarea><button class="primary">Izveidot grupu</button></form></div><div class="group-list"><div v-if="!groups.length" class="empty-state">Grupu vēl nav.</div><article v-for="group in groups" :key="group.id" class="group-card"><div><span class="section-kicker">KURSA PROJEKTS</span><h3>{{ group.name }}</h3><p class="muted">{{ group.description || 'Apraksts nav pievienots.' }}</p><div class="member-list"><strong>{{ group.members?.length ?? 0 }} dalībnieki</strong><span v-for="member in group.members" :key="member.id">{{ member.name }} ({{ member.email }})</span></div><form class="member-form" @submit.prevent="addGroupMember(group)"><input v-model="groupMemberEmail[group.id]" type="email" placeholder="Dalībnieka e-pasts" required /><button class="ghost">Pievienot</button></form></div></article></div></section>
 </template>

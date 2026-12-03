@@ -33,4 +33,5 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/planner/save', [PlannerController::class, 'savePlan']);
     Route::get('/groups', [GroupController::class, 'index']);
     Route::post('/groups', [GroupController::class, 'store']);
+    Route::post('/groups/{groupId}/members', [GroupController::class, 'addMember']);
 });
