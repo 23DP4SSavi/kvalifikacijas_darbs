@@ -3,6 +3,7 @@ import { computed, onMounted, ref } from 'vue';
 import ProfilePanel from './ProfilePanel.vue';
 import AppSidebar from './AppSidebar.vue';
 import WorkspacePlaceholder from './WorkspacePlaceholder.vue';
+import CalendarToolbar from './CalendarToolbar.vue';
 
 const mode = ref('login');
 const loading = ref(false);
@@ -10,6 +11,8 @@ const error = ref('');
 const user = ref(null);
 const currentView = ref('calendar');
 const sidebarCollapsed = ref(false);
+const calendarDate = ref(new Date('2026-12-08T12:00:00'));
+const calendarView = ref('week');
 const selectedTask = ref(null);
 const tasks = ref([]);
 const events = ref([]);
@@ -36,6 +39,13 @@ const themeOptions = [
 const isRegister = computed(() => mode.value === 'register');
 const token = () => localStorage.getItem('planner_token');
 const times = ['09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00'];
+const calendarDays = computed(() => Array.from({ length: 7 }, (_, index) => {
+    const date = new Date(calendarDate.value);
+    const mondayOffset = (date.getDay() + 6) % 7;
+    date.setDate(date.getDate() - mondayOffset + index);
+    return date.toLocaleDateString('lv-LV', { weekday: 'short', day: 'numeric' });
+}));
+const calendarLabel = computed(() => calendarDate.value.toLocaleDateString('lv-LV', { month: 'long', year: 'numeric' }));
 const days = ['Pirmd. 7', 'Otrd. 8', 'Trešd. 9', 'Ceturtd. 10', 'Piektd. 11', 'Sestd. 12', 'Sv. 13'];
 const demoEvents = [
     { title: 'Konsultācija', kind: 'event', day: 1, row: 4, span: 1, time: '11:00–12:00' },
@@ -82,6 +92,9 @@ async function createGroup() { try { await request('/api/groups', { method: 'POS
 async function addGroupMember(group) { try { await request(`/api/groups/${group.id}/members`, { method: 'POST', body: JSON.stringify({ email: groupMemberEmail.value[group.id] }) }); groupMemberEmail.value[group.id] = ''; await loadGroups(); } catch (e) { error.value = e.message; } }
 function openGroup(group) { currentView.value = 'groups'; selectedGroupId.value = group.id; }
 function navigate(view) { if (view === 'settings') { settingsOpen.value = true; return; } currentView.value = view; }
+function syncCalendarDays() { const date = new Date(calendarDate.value); const mondayOffset = (date.getDay() + 6) % 7; date.setDate(date.getDate() - mondayOffset); days.splice(0, days.length, ...Array.from({ length: 7 }, (_, index) => { const day = new Date(date); day.setDate(date.getDate() + index); return day.toLocaleDateString('lv-LV', { weekday: 'short', day: 'numeric' }); })); }
+function moveCalendar(amount) { const next = new Date(calendarDate.value); next.setDate(next.getDate() + amount * 7); calendarDate.value = next; syncCalendarDays(); }
+function setCalendarToday() { calendarDate.value = new Date(); syncCalendarDays(); }
 function logout() { localStorage.removeItem('planner_token'); user.value = null; tasks.value = []; events.value = []; }
 onMounted(async () => { applyPreferences(); if (token()) { try { user.value = await request('/api/user'); await loadPlanner(); await loadGroups(); } catch { logout(); } } });
 </script>
@@ -107,6 +120,7 @@ onMounted(async () => { applyPreferences(); if (token()) { try { user.value = aw
                 <p v-if="error" class="error" role="alert">{{ error }}</p>
                 <ProfilePanel v-if="currentView === 'profile'" :request="request" :user="user" />
                 <WorkspacePlaceholder v-if="['overview', 'boards', 'messages'].includes(currentView)" :view="currentView" />
+                <CalendarToolbar v-if="currentView === 'calendar'" :label="calendarLabel" :view="calendarView" @today="setCalendarToday" @previous="moveCalendar(-1)" @next="moveCalendar(1)" @change-view="calendarView = $event" />
                 <section v-if="settingsOpen" class="settings-panel" aria-label="Lietotnes iestatījumi">
                     <div class="settings-heading"><h2>Iestatījumi</h2><button class="icon-button" aria-label="Aizvērt iestatījumus" @click="settingsOpen = false">×</button></div>
                     <label>Tēma<select v-model="themeMode" @change="updatePreferences"><option value="system">Sistēmas iestatījumi</option><option value="light">Gaišā</option><option value="dark">Tumšā</option></select></label>
