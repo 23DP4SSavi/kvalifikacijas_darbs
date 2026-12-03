@@ -255,3 +255,89 @@ textarea:focus-visible {
         right: 16px;
     }
 }
+
+:root[data-theme='dark'] .topbar h1,
+:root[data-theme='dark'] .topbar p,
+:root[data-theme='dark'] .stats strong,
+:root[data-theme='dark'] .stats span,
+:root[data-theme='dark'] .day-head,
+:root[data-theme='dark'] .time-label,
+:root[data-theme='dark'] .calendar-event strong,
+:root[data-theme='dark'] .calendar-event small,
+:root[data-theme='dark'] .next-deadline,
+:root[data-theme='dark'] .next-deadline strong,
+:root[data-theme='dark'] .next-deadline span,
+:root[data-theme='dark'] .legend {
+    color: var(--text) !important;
+}
+
+:root[data-theme='dark'] .topbar p,
+:root[data-theme='dark'] .stats span,
+:root[data-theme='dark'] .time-label,
+:root[data-theme='dark'] .calendar-event small,
+:root[data-theme='dark'] .legend {
+    color: var(--text-muted) !important;
+}
+
+:root[data-theme='dark'] .ghost,
+:root[data-theme='dark'] .icon-button,
+:root[data-theme='dark'] .filter,
+:root[data-theme='dark'] .next-link {
+    color: var(--text) !important;
+    background: var(--surface);
+    border-color: var(--border);
+}
+
+:root[data-theme='dark'] .calendar,
+:root[data-theme='dark'] .stats,
+:root[data-theme='dark'] .calendar-grid,
+:root[data-theme='dark'] .calendar-cell {
+    background: var(--surface);
+    border-color: var(--border);
+}
+
+:root[data-theme='dark'] .calendar-corner,
+:root[data-theme='dark'] .day-head,
+:root[data-theme='dark'] .time-label,
+:root[data-theme='dark'] .calendar-cell {
+    border-color: color-mix(in srgb, var(--border) 68%, var(--surface));
+}
+
+:root[data-theme='dark'] .calendar-event {
+    background: color-mix(in srgb, var(--accent) 32%, var(--surface));
+    border-left-color: var(--accent);
+    color: var(--text);
+}
+
+:root[data-theme='dark'] .calendar-event.event {
+    background: color-mix(in srgb, var(--accent) 18%, var(--surface));
+    border-left-color: var(--text-muted);
+    color: var(--text);
+}
+
+:root[data-theme='dark'] .calendar-event small {
+    color: var(--text-muted) !important;
+}
+
+:root[data-theme='dark'] .next-deadline {
+    background: color-mix(in srgb, var(--accent) 22%, var(--surface));
+    border: 1px solid var(--border);
+}
+
+:root[data-theme='dark'] .availability {
+    background: color-mix(in srgb, var(--accent) 14%, var(--surface));
+    color: var(--text);
+}
+
+.floating-settings {
+    top: 24px;
+    right: 180px;
+    bottom: auto;
+}
+
+@media (max-width: 640px) {
+    .floating-settings {
+        top: 16px;
+        right: 16px;
+    }
+}
