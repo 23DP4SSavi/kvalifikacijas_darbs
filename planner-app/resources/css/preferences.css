@@ -64,6 +64,11 @@
     background: var(--surface-active) !important;
 }
 
+.side-link:hover {
+    color: var(--text) !important;
+    background: var(--surface-active) !important;
+}
+
 .calendar,
 .calendar-grid,
 .calendar-cell {
