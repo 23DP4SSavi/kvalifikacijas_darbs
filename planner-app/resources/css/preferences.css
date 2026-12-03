@@ -415,3 +415,33 @@ textarea:focus-visible {
         right: 16px;
     }
 }
+
+.floating-profile {
+    position: absolute;
+    top: 24px;
+    right: 24px;
+    z-index: 4;
+    width: 40px;
+    height: 40px;
+    border: 2px solid var(--border);
+    border-radius: 50%;
+    background: var(--accent);
+    color: var(--accent-contrast);
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.profile-mode .main-content {
+    padding-top: 88px;
+}
+
+.profile-mode .editor-grid {
+    display: none;
+}
+
+@media (max-width: 640px) {
+    .floating-profile {
+        top: 16px;
+        right: 72px;
+    }
+}

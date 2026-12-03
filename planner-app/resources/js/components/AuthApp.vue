@@ -1,5 +1,6 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue';
+import ProfilePanel from './ProfilePanel.vue';
 
 const mode = ref('login');
 const loading = ref(false);
@@ -88,10 +89,12 @@ onMounted(async () => { applyPreferences(); if (token()) { try { user.value = aw
             <form @submit.prevent="submit"><label v-if="isRegister">Vārds<input v-model="form.name" required maxlength="100" /></label><label>E-pasts<input v-model="form.email" type="email" required maxlength="254" /></label><label>Parole<input v-model="form.password" type="password" required minlength="12" /></label><label v-if="isRegister">Paroles atkārtojums<input v-model="form.password_confirmation" type="password" required minlength="12" /></label><p v-if="error" class="error">{{ error }}</p><button :disabled="loading">{{ loading ? 'Lūdzu, uzgaidi...' : (isRegister ? 'Reģistrēties' : 'Pieslēgties') }}</button></form>
             <button class="link-button" @click="mode = isRegister ? 'login' : 'register'; error = ''">{{ isRegister ? 'Jau ir konts? Pieslēgties' : 'Vēl nav konta? Reģistrēties' }}</button>
         </section>
-        <section v-else class="workspace">
+        <section v-else class="workspace" :class="{ 'profile-mode': currentView === 'profile' }">
+            <button class="floating-profile" @click="currentView = 'profile'" aria-label="Atvērt profilu">{{ user.name?.charAt(0)?.toUpperCase() }}</button>
             <button class="floating-settings" :aria-expanded="settingsOpen" @click="settingsOpen = !settingsOpen">Iestatījumi</button>
             <aside class="sidebar"><div class="brand"><span class="brand-mark">◒</span><span>Laika<br><strong>plānošana</strong></span></div><div class="side-group"><span class="side-label">DARBA VIETA</span><button class="side-link" :class="{ active: currentView === 'calendar' }" @click="currentView = 'calendar'">▦ <span>Kalendārs</span></button><button class="side-link" :class="{ active: currentView === 'tasks' }" @click="currentView = 'tasks'">□ <span>Uzdevumi</span></button><button class="side-link" :class="{ active: currentView === 'groups' }" @click="currentView = 'groups'">♧ <span>Grupas</span></button></div><div class="side-group"><span class="side-label">MANAS GRUPAS</span><button v-for="group in groups.slice(0, 2)" :key="group.id" class="side-link" :class="{ active: selectedGroupId === group.id }" @click="openGroup(group)">{{ group.name }}</button></div><div class="side-spacer"></div><div class="availability"><strong>Tavs darba laiks</strong><span>P.–Pk. 09:00–17:00</span></div><button class="side-link settings" @click="logout">↪ <span>Iziet</span></button></aside>
             <div class="main-content">
+                <ProfilePanel v-if="currentView === 'profile'" :request="request" :user="user" />
                 <header class="topbar"><div><span class="section-kicker">{{ currentView === 'calendar' ? 'MANS KALENDĀRS' : 'DARBA VIETA' }}</span><h1>{{ currentView === 'tasks' ? 'Mani uzdevumi' : currentView === 'groups' ? 'Manas grupas' : 'Mana nedēļa' }}</h1><p>{{ currentView === 'tasks' ? 'Sakārto savus darbus un termiņus.' : currentView === 'groups' ? 'Kursa projekti un mācību grupas.' : '7.–13. decembris, 2026' }}</p></div><div class="top-actions"><button class="ghost" @click="currentView = 'calendar'">Šodien</button><button v-if="currentView !== 'groups'" class="primary" @click="document.querySelector('.editor-grid')?.scrollIntoView({ behavior: 'smooth' })">＋ Jauns uzdevums</button></div></header>
                 <p v-if="error" class="error" role="alert">{{ error }}</p>
                 <section v-if="settingsOpen" class="settings-panel" aria-label="Lietotnes iestatījumi">

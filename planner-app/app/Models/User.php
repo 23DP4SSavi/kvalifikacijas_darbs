@@ -29,6 +29,13 @@ class User extends Authenticatable
         'password',
         'role',
         'is_blocked',
+        'bio',
+        'avatar_path',
+        'locale',
+        'notifications_enabled',
+        'work_day_start',
+        'work_day_end',
+        'daily_work_limit_minutes',
     ];
 
     /**
@@ -50,6 +57,8 @@ class User extends Authenticatable
         'email_verified_at' => 'datetime',
         'password' => 'hashed',
         'is_blocked' => 'boolean',
+        'notifications_enabled' => 'boolean',
+        'daily_work_limit_minutes' => 'integer',
     ];
 
     public function events(): HasMany
