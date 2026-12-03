@@ -46,8 +46,18 @@ function applyPreferences() {
         : themeMode.value;
     document.documentElement.dataset.theme = resolvedTheme;
     document.documentElement.style.setProperty('--accent', accentColor.value);
+    document.documentElement.style.setProperty('--accent-foreground', contrastForeground(accentColor.value));
     localStorage.setItem('planner_theme', themeMode.value);
     localStorage.setItem('planner_accent', accentColor.value);
+}
+function contrastForeground(hex) {
+    const value = hex.replace('#', '');
+    const channels = [0, 2, 4].map((index) => Number.parseInt(value.slice(index, index + 2), 16) / 255);
+    const luminance = channels.map((channel) => channel <= 0.03928 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4);
+    const relative = 0.2126 * luminance[0] + 0.7152 * luminance[1] + 0.0722 * luminance[2];
+    const whiteContrast = 1.05 / (relative + 0.05);
+    const blackContrast = (relative + 0.05) / 0.05;
+    return whiteContrast >= blackContrast ? '#ffffff' : '#111711';
 }
 function updatePreferences() { applyPreferences(); }
 

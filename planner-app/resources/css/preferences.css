@@ -2,15 +2,15 @@
     --accent: #53663a;
     --surface: #ffffff;
     --surface-muted: #f8f8f2;
-    --border: #e1e4dc;
+    --border: #8c977b;
     --text: #292d23;
-    --text-muted: #747c6d;
+    --text-muted: #5f6857;
 }
 
 :root[data-theme='dark'] {
     --surface: #1d241d;
     --surface-muted: #111711;
-    --border: #3a4639;
+    --border: #687665;
     --text: #f2f5eb;
     --text-muted: #b7c0b0;
 }
@@ -36,6 +36,15 @@ body,
 .primary,
 .auth-card button:not(.link-button) {
     background: var(--accent);
+    color: var(--accent-foreground, #ffffff);
+}
+
+.muted,
+.topbar p,
+.stats span,
+.side-link,
+.availability span {
+    color: var(--text-muted);
 }
 
 button,
